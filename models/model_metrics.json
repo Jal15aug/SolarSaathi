@@ -1,0 +1,547 @@
+{
+  "version": "v3",
+  "selected_model": "Optimal OOF Ensemble (v3)",
+  "selection_criterion": "lowest 5-fold GroupKFold (cons_code) CV WAPE on train/; SLSQP blend fit strictly on OOF CV; Split-Conformal P10-P90 calibrated on OOF residuals; final model refit on train+val (936 consumers)",
+  "retrained_on_full_labeled": true,
+  "feature_count": 100,
+  "trained_at_utc": "2026-12-20T19:46:59.767365+00:00",
+  "v1_comparison": {
+    "v1_best_model": "Random Forest (v1, 51 features)",
+    "v1_cv_wape_pct": 13.12,
+    "v1_val_wape_pct": 18.59,
+    "v1_val_mae": 12.19,
+    "v1_val_r2": 0.845
+  },
+  "v2_comparison": {
+    "v2_best_model": "Optimal OOF Ensemble (v2)",
+    "v2_cv_wape_pct": 11.74,
+    "v2_val_wape_pct": 16.91,
+    "v2_val_mae": 11.08,
+    "v2_val_r2": 0.856
+  },
+  "time_holdout_sep2026": {
+    "split": "Oct 2025 \u2013 Aug 2026 -> Sep 2026",
+    "test_rows": 858,
+    "wape_pct": 23.67,
+    "mae_kwh": 40.89,
+    "rmse_kwh": 69.19,
+    "r2": 0.662
+  },
+  "interval_coverage": {
+    "nominal_pct": 80.0,
+    "overall_val_pct": 87.4,
+    "active_val_pct": 80.3
+  },
+  "official_wape_floor": {
+    "wape": 0.07,
+    "wape_pct": 7.0,
+    "train_dup_floor_pct": 5.86,
+    "val_dup_floor_pct": 3.87,
+    "note": "Data Guide p. 14: repeated (cons_code, pstng_date_new) keys create an irreducible ~0.07 (7%) WAPE floor."
+  },
+  "data_summary": {
+    "train_rows_raw": 8308,
+    "train_rows_used": 8306,
+    "train_exact_dups_dropped": 2,
+    "train_consumers": 770,
+    "val_rows": 1800,
+    "val_consumers": 166,
+    "full_labeled_rows": 10106,
+    "full_labeled_consumers": 936,
+    "test_rows": 1761,
+    "test_consumers": 164,
+    "test_distinct_keys": 1732,
+    "test_missing_pstng_dates": 2
+  },
+  "blend_weights": {
+    "Bagged 2S-Residual HGB (5-seed)": 0.3218,
+    "2S-Residual GBR (Huber)": 0.5042,
+    "Extra Trees (Direct)": 0.1505,
+    "Two-Stage RF (LogTarget)": 0.0235
+  },
+  "models": [
+    {
+      "name": "Baseline: Train Mean",
+      "kind": "baseline",
+      "params": {
+        "rule": "mean"
+      },
+      "cv_metrics": {
+        "wape": 1.4417446070996118,
+        "wape_pct": 144.17446070996118,
+        "mae": 96.74552237295468,
+        "rmse": 131.15478896236817,
+        "r2": 0.0,
+        "active_rows": 2476,
+        "active_mae": 166.54171121212957,
+        "active_wape_pct": 73.98423677545601,
+        "zero_rows": 5830,
+        "zero_mae": 67.10309294485913
+      },
+      "val_metrics": {
+        "wape": 1.4413399126649302,
+        "wape_pct": 144.133991266493,
+        "mae": 94.474170012307,
+        "rmse": 126.0407245599742,
+        "r2": -0.00015262767320622928,
+        "active_rows": 537,
+        "active_mae": 158.84971998658392,
+        "active_wape_pct": 72.30054350472189,
+        "zero_rows": 1263,
+        "zero_mae": 67.10309294485913
+      }
+    },
+    {
+      "name": "Baseline: Static 100/kWp",
+      "kind": "baseline",
+      "params": {
+        "rule": "100*sol_inst_pack post-meter"
+      },
+      "cv_metrics": {
+        "wape": 1.321421719590822,
+        "wape_pct": 132.1421719590822,
+        "mae": 88.67148446905853,
+        "rmse": 1351.6164278162205,
+        "r2": -105.20344813853193,
+        "active_rows": 2476,
+        "active_mae": 228.8396001615509,
+        "active_wape_pct": 101.6593563181773,
+        "zero_rows": 5830,
+        "zero_mae": 29.14210977701544
+      },
+      "val_metrics": {
+        "wape": 0.7981472404524959,
+        "wape_pct": 79.81472404524959,
+        "mae": 52.315416666666664,
+        "rmse": 118.7958242861816,
+        "r2": 0.11152165179147899,
+        "active_rows": 537,
+        "active_mae": 131.15595903165735,
+        "active_wape_pct": 59.695711913579366,
+        "zero_rows": 1263,
+        "zero_mae": 18.79414093428345
+      }
+    },
+    {
+      "name": "Baseline: Export Only",
+      "kind": "baseline",
+      "params": {
+        "rule": "export"
+      },
+      "cv_metrics": {
+        "wape": 0.4374274759598534,
+        "wape_pct": 43.742747595985335,
+        "mae": 29.35273657596918,
+        "rmse": 71.13967819212817,
+        "r2": 0.7057913165398089,
+        "active_rows": 2476,
+        "active_mae": 97.00579563812602,
+        "active_wape_pct": 43.09370728118173,
+        "zero_rows": 5830,
+        "zero_mae": 0.6204939965694682
+      },
+      "val_metrics": {
+        "wape": 0.44327954899916444,
+        "wape_pct": 44.32795489991644,
+        "mae": 29.055233333333334,
+        "rmse": 73.78230870759074,
+        "r2": 0.6572724793993538,
+        "active_rows": 537,
+        "active_mae": 94.34854748603351,
+        "active_wape_pct": 42.9427968944321,
+        "zero_rows": 1263,
+        "zero_mae": 1.2939429928741093
+      }
+    },
+    {
+      "name": "Bagged 2S-Residual HGB (5-seed)",
+      "kind": "model",
+      "params": {
+        "feature_set": "v3 (100 leak-free features)"
+      },
+      "cv_metrics": {
+        "wape": 0.11816329157551289,
+        "wape_pct": 11.816329157551289,
+        "mae": 7.929122337262133,
+        "rmse": 31.38797284267682,
+        "r2": 0.9427259056740563,
+        "active_rows": 2476,
+        "active_mae": 25.079167405821874,
+        "active_wape_pct": 11.141131227601361,
+        "zero_rows": 5830,
+        "zero_mae": 0.6455011383335043
+      },
+      "val_metrics": {
+        "wape": 0.16619128556882587,
+        "wape_pct": 16.619128556882586,
+        "mae": 10.893186006598219,
+        "rmse": 47.4766972607658,
+        "r2": 0.8580924516901449,
+        "active_rows": 537,
+        "active_mae": 31.921093993017735,
+        "active_wape_pct": 14.52890471041067,
+        "zero_rows": 1263,
+        "zero_mae": 1.9525790480017993
+      }
+    },
+    {
+      "name": "2S-Residual GBR (Huber)",
+      "kind": "model",
+      "params": {
+        "feature_set": "v3 (100 leak-free features)"
+      },
+      "cv_metrics": {
+        "wape": 0.11764827737350123,
+        "wape_pct": 11.764827737350123,
+        "mae": 7.894563291396622,
+        "rmse": 30.705662303563003,
+        "r2": 0.9451888855255257,
+        "active_rows": 2476,
+        "active_mae": 24.931407686284654,
+        "active_wape_pct": 11.075490674273599,
+        "zero_rows": 5830,
+        "zero_mae": 0.6590183991594388
+      },
+      "val_metrics": {
+        "wape": 0.17074170318166856,
+        "wape_pct": 17.074170318166857,
+        "mae": 11.191448008090878,
+        "rmse": 47.42777496975285,
+        "r2": 0.8583847578471047,
+        "active_rows": 537,
+        "active_mae": 33.04373993758349,
+        "active_wape_pct": 15.03987767254325,
+        "zero_rows": 1263,
+        "zero_mae": 1.9003310119408148
+      }
+    },
+    {
+      "name": "2S-Residual ExtraTrees",
+      "kind": "model",
+      "params": {
+        "feature_set": "v3 (100 leak-free features)"
+      },
+      "cv_metrics": {
+        "wape": 0.12229987971457856,
+        "wape_pct": 12.229987971457856,
+        "mae": 8.20670019563246,
+        "rmse": 31.486928923288747,
+        "r2": 0.9423642031833843,
+        "active_rows": 2476,
+        "active_mae": 25.671396915224165,
+        "active_wape_pct": 11.404222365131597,
+        "zero_rows": 5830,
+        "zero_mae": 0.7894464944816753
+      },
+      "val_metrics": {
+        "wape": 0.17190283242931323,
+        "wape_pct": 17.190283242931322,
+        "mae": 11.267555469616331,
+        "rmse": 47.006419439473206,
+        "r2": 0.8608898429038028,
+        "active_rows": 537,
+        "active_mae": 33.12092666510402,
+        "active_wape_pct": 15.075009256983924,
+        "zero_rows": 1263,
+        "zero_mae": 1.9759795931500672
+      }
+    },
+    {
+      "name": "Extra Trees (Direct)",
+      "kind": "model",
+      "params": {
+        "feature_set": "v3 (100 leak-free features)"
+      },
+      "cv_metrics": {
+        "wape": 0.12509411956124009,
+        "wape_pct": 12.509411956124008,
+        "mae": 8.394202331773215,
+        "rmse": 33.538347575606096,
+        "r2": 0.934609446038221,
+        "active_rows": 2476,
+        "active_mae": 26.091084856287022,
+        "active_wape_pct": 11.590663898471245,
+        "zero_rows": 5830,
+        "zero_mae": 0.8783393590980555
+      },
+      "val_metrics": {
+        "wape": 0.18162822901760728,
+        "wape_pct": 18.162822901760727,
+        "mae": 11.905017016782407,
+        "rmse": 49.83141917150938,
+        "r2": 0.8436668748266594,
+        "active_rows": 537,
+        "active_mae": 33.9013893253414,
+        "active_wape_pct": 15.430237295944703,
+        "zero_rows": 1263,
+        "zero_mae": 2.552640192003168
+      }
+    },
+    {
+      "name": "Two-Stage RF (LogTarget)",
+      "kind": "model",
+      "params": {
+        "feature_set": "v3 (100 leak-free features)"
+      },
+      "cv_metrics": {
+        "wape": 0.12571341226981056,
+        "wape_pct": 12.571341226981056,
+        "mae": 8.435758787956495,
+        "rmse": 33.93877422474192,
+        "r2": 0.9330386810347462,
+        "active_rows": 2476,
+        "active_mae": 26.944201569719546,
+        "active_wape_pct": 11.969651171174934,
+        "zero_rows": 5830,
+        "zero_mae": 0.5752263132317409
+      },
+      "val_metrics": {
+        "wape": 0.17673495422846225,
+        "wape_pct": 17.673495422846226,
+        "mae": 11.584282074049927,
+        "rmse": 48.816626767269995,
+        "r2": 0.8499693362042127,
+        "active_rows": 537,
+        "active_mae": 34.98988819363986,
+        "active_wape_pct": 15.925668196225171,
+        "zero_rows": 1263,
+        "zero_mae": 1.632729828428556
+      }
+    },
+    {
+      "name": "Optimal OOF Ensemble (v3)",
+      "kind": "ensemble",
+      "params": {
+        "weights": {
+          "Bagged 2S-Residual HGB (5-seed)": 0.3218,
+          "2S-Residual GBR (Huber)": 0.5042,
+          "Extra Trees (Direct)": 0.1505,
+          "Two-Stage RF (LogTarget)": 0.0235
+        }
+      },
+      "cv_metrics": {
+        "wape": 0.11617001706015075,
+        "wape_pct": 11.617001706015074,
+        "mae": 7.795367452193167,
+        "rmse": 30.949934772917455,
+        "r2": 0.9443133400166929,
+        "active_rows": 2476,
+        "active_mae": 24.53578638081276,
+        "active_wape_pct": 10.899740466566378,
+        "zero_rows": 5830,
+        "zero_mae": 0.6857144046353434
+      },
+      "val_metrics": {
+        "wape": 0.1690525978618045,
+        "wape_pct": 16.905259786180448,
+        "mae": 11.080733788804128,
+        "rmse": 47.53639148189828,
+        "r2": 0.8577353760489004,
+        "active_rows": 537,
+        "active_mae": 32.416927462761855,
+        "active_wape_pct": 14.754583605868337,
+        "zero_rows": 1263,
+        "zero_mae": 2.009050492750842
+      }
+    },
+    {
+      "name": "2S-Residual Huber Linear (v4)",
+      "kind": "model",
+      "params": {
+        "family": "non-tree residual"
+      },
+      "cv_metrics": {
+        "wape": 0.13622850985456228,
+        "wape_pct": 13.622850985456228,
+        "mae": 9.141354358510352,
+        "rmse": 33.95053095633605,
+        "r2": 0.9329922808551729,
+        "active_rows": 2476,
+        "active_mae": 29.090790738498985,
+        "active_wape_pct": 12.923248682373323,
+        "zero_rows": 5830,
+        "zero_mae": 0.6688321497879075
+      },
+      "val_metrics": {
+        "wape": 0.17692965475846856,
+        "wape_pct": 17.692965475846854,
+        "mae": 11.597043929051425,
+        "rmse": 45.83830785992191,
+        "r2": 0.867717725928868,
+        "active_rows": 537,
+        "active_mae": 34.10665758506523,
+        "active_wape_pct": 15.52366526511931,
+        "zero_rows": 1263,
+        "zero_mae": 2.0264480990598055
+      }
+    },
+    {
+      "name": "2S-Residual MLP Neural (v4)",
+      "kind": "model",
+      "params": {
+        "family": "non-tree residual"
+      },
+      "cv_metrics": {
+        "wape": 0.23155185967389585,
+        "wape_pct": 23.155185967389585,
+        "mae": 15.537845961252415,
+        "rmse": 79.24425559413442,
+        "r2": 0.6349374574301774,
+        "active_rows": 2476,
+        "active_mae": 45.90696197781939,
+        "active_wape_pct": 20.393639046273236,
+        "zero_rows": 5830,
+        "zero_mae": 2.640087598127228
+      },
+      "val_metrics": {
+        "wape": 0.18269448969065408,
+        "wape_pct": 18.269448969065408,
+        "mae": 11.974906215865646,
+        "rmse": 49.48800410758403,
+        "r2": 0.845814201054825,
+        "active_rows": 537,
+        "active_mae": 35.7179602744417,
+        "active_wape_pct": 16.257050632133986,
+        "zero_rows": 1263,
+        "zero_mae": 1.8798784807466122
+      }
+    },
+    {
+      "name": "Hybrid Tree+Linear+MLP (v4)",
+      "kind": "ensemble",
+      "params": {
+        "weights": {
+          "2S-Residual GBR (Huber)": 0.4612,
+          "Bagged 2S-Residual HGB (5-seed)": 0.2895,
+          "Extra Trees (Direct)": 0.1585,
+          "Two-Stage RF (LogTarget)": 0.0335,
+          "2S-Residual Huber Linear (v4)": 0.0574
+        }
+      },
+      "cv_metrics": {
+        "wape": 0.11604749022261641,
+        "wape_pct": 11.604749022261641,
+        "mae": 7.787145522425862,
+        "rmse": 30.93597686886306,
+        "r2": 0.9443635561993875,
+        "active_rows": 2476,
+        "active_mae": 24.503733455274986,
+        "active_wape_pct": 10.88550132362091,
+        "zero_rows": 5830,
+        "zero_mae": 0.6876134946841062
+      },
+      "val_metrics": {
+        "wape": 0.16860480253649376,
+        "wape_pct": 16.860480253649378,
+        "mae": 11.051382564070538,
+        "rmse": 47.33050009464099,
+        "r2": 0.85896507088293,
+        "active_rows": 537,
+        "active_mae": 32.29964485827062,
+        "active_wape_pct": 14.701202359435662,
+        "zero_rows": 1263,
+        "zero_mae": 2.017085769149362
+      }
+    }
+  ],
+  "top_features": [
+    {
+      "feature": "log_exp_kwh",
+      "importance": 0.23921
+    },
+    {
+      "feature": "sqrt_exp_kwh",
+      "importance": 0.13482
+    },
+    {
+      "feature": "geom_mean_imp_exp",
+      "importance": 0.09801
+    },
+    {
+      "feature": "min_imp_exp",
+      "importance": 0.08089
+    },
+    {
+      "feature": "exp_gt_0",
+      "importance": 0.07151
+    },
+    {
+      "feature": "tot_exp_units_kwh",
+      "importance": 0.06406
+    },
+    {
+      "feature": "exp_vs_cons_max",
+      "importance": 0.05978
+    },
+    {
+      "feature": "rolling3_exp_mean",
+      "importance": 0.04359
+    },
+    {
+      "feature": "log_energy_sum",
+      "importance": 0.02174
+    },
+    {
+      "feature": "is_solar_active_signal",
+      "importance": 0.01889
+    },
+    {
+      "feature": "exp_share_of_energy",
+      "importance": 0.01045
+    },
+    {
+      "feature": "energy_sum_imp_exp",
+      "importance": 0.01036
+    },
+    {
+      "feature": "cons_exp_max",
+      "importance": 0.0098
+    },
+    {
+      "feature": "exp_per_bill_load",
+      "importance": 0.00942
+    },
+    {
+      "feature": "cons_post_exp_mean",
+      "importance": 0.0088
+    },
+    {
+      "feature": "cons_post_exp_median",
+      "importance": 0.00867
+    },
+    {
+      "feature": "cons_exp_mean",
+      "importance": 0.00709
+    },
+    {
+      "feature": "exp_per_sanc_load",
+      "importance": 0.00676
+    },
+    {
+      "feature": "pstng_on_or_after_gen_meter",
+      "importance": 0.00503
+    },
+    {
+      "feature": "exp_vs_cons_post_med",
+      "importance": 0.00454
+    }
+  ],
+  "model_file": "models/best_model.joblib",
+  "error_concentration": {
+    "all_val_consumers": 166,
+    "all_val_wape_pct": 16.91,
+    "all_val_mae_kwh": 11.08,
+    "top_5_rows_share_pct": 15.5,
+    "top_10_rows_share_pct": 23.8,
+    "top_3_consumers_share_pct": 22.0,
+    "top_5_consumers_share_pct": 32.6,
+    "clean_consumers": 160,
+    "clean_rows": 1730,
+    "clean_wape_pct": 11.96,
+    "clean_mae_kwh": 7.73,
+    "normal_active_rows": 521,
+    "normal_active_wape_pct": 11.76,
+    "normal_active_mae_kwh": 25.68,
+    "anomaly_accounts_excluded_in_clean_slice": 6
+  }
+}
