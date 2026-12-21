@@ -18,7 +18,7 @@ import requests
 
 
 def has_llm_key() -> bool:
-    return bool(os.getenv("OPENAI_API_KEY", "").strip())
+    return bool(os.getenv("GEMINI_API_KEY", "").strip() or os.getenv("OPENAI_API_KEY", "").strip())
 
 
 def _build_grounding_context(
