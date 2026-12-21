@@ -470,7 +470,7 @@ def answer_copilot(
         model_name = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
         provider_label = "Cloud LLM"
 
-       try:
+    try:
         payload: dict[str, Any] = {
             "model": model_name,
             "temperature": 0.2,
@@ -491,7 +491,7 @@ def answer_copilot(
                 err_msg = _sanitize_text(str(raw).replace(api_key, "***"))[:120]
             except Exception:
                 err_msg = ""
-            detail = f" — {err_msg}" if err_msg else ""
+            detail = f" - {err_msg}" if err_msg else ""
             return {
                 "reply": offline_reply,
                 "mode": f"Offline Fallback ({provider_label} HTTP {resp.status_code}{detail})",
