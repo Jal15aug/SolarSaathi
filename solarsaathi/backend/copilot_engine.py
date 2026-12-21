@@ -470,17 +470,50 @@ def answer_copilot(
         model_name = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
         provider_label = "Cloud LLM"
 
-    try:
+       try:
+        payload: dict[str, Any] = {
+            "model": model_name,
+            "temperature": 0.2,
+            "max_tokens": 1500,
+            "messages": msgs,
+        }
         resp = requests.post(
             endpoint,
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            data=json.dumps({"model": model_name, "temperature": 0.2, "max_tokens": 500, "messages": msgs}),
+            data=json.dumps(payload),
             timeout=25,
         )
-        resp.raise_for_status()
+        if resp.status_code != 200:
+            err_msg = ""
+            try:
+                body = resp.json()
+                raw = body[0]["error"]["message"] if isinstance(body, list) else body.get("error", {}).get("message", "")
+                err_msg = _sanitize_text(str(raw).replace(api_key, "***"))[:120]
+            except Exception:
+                err_msg = ""
+            detail = f" — {err_msg}" if err_msg else ""
+            return {
+                "reply": offline_reply,
+                "mode": f"Offline Fallback ({provider_label} HTTP {resp.status_code}{detail})",
+                "provider": "offline_fallback",
+                "citations": citations,
+                "tools_used": tools_used,
+                "tool_outputs": tool_outputs,
+            }
+        data = resp.json()
+        content = (data.get("choices", [{}])[0].get("message", {}).get("content") or "").strip()
+        if not content:
+            return {
+                "reply": offline_reply,
+                "mode": f"Offline Fallback ({provider_label} empty response)",
+                "provider": "offline_fallback",
+                "citations": citations,
+                "tools_used": tools_used,
+                "tool_outputs": tool_outputs,
+            }
         mode_tag = "general AI, unverified" if is_unmatched else "grounded"
         return {
-            "reply": resp.json()["choices"][0]["message"]["content"].strip(),
+            "reply": content,
             "mode": f"{provider_label} ({model_name}, {mode_tag})",
             "provider": "cloud_llm",
             "citations": citations,
