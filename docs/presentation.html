@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SolarSaathi 2.1 — The Blackouts (Problem 5 Stage 2 Deck, 14 Slides)</title>
+<style>
+  :root {
+    --navy: #102A43;
+    --navy-deep: #0B1F33;
+    --amber: #F5A623;
+    --amber-soft: #FFC857;
+    --green: #16865B;
+    --teal: #148A8A;
+    --bg: #F5F7FA;
+    --surface: #FFFFFF;
+    --surface-2: #EEF2F6;
+    --text: #172B4D;
+    --muted: #52647A;
+    --subtle: #8190A5;
+    --border: #E3E9F0;
+    --tint-teal: #E6F4F4;
+    --tint-green: #E8F5EF;
+    --tint-amber: #FEF5E6;
+    --tint-navy: #EAF0F6;
+    --error: #D64545;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: #CBD5E1;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0 44px;
+    gap: 24px;
+  }
+  .toolbar {
+    position: fixed;
+    bottom: 14px;
+    right: 18px;
+    background: var(--navy-deep);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    box-shadow: 0 8px 20px rgba(11,31,51,0.32);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    z-index: 999;
+  }
+  .toolbar button {
+    background: var(--amber);
+    color: var(--navy-deep);
+    border: none;
+    border-radius: 999px;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .slide {
+    width: 1120px;
+    height: 630px;
+    background: var(--surface);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(11, 31, 51, 0.16);
+    padding: 40px 52px 36px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+  .kicker {
+    color: var(--teal);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  h1 { color: var(--navy); font-size: 40px; line-height: 1.12; margin-bottom: 10px; letter-spacing: -0.02em; }
+  h2 { color: var(--navy); font-size: 28px; line-height: 1.18; margin-bottom: 16px; letter-spacing: -0.01em; }
+  h3 { color: var(--navy); font-size: 15px; margin-bottom: 6px; font-weight: 700; }
+  p, li { color: var(--muted); font-size: 13.5px; line-height: 1.46; }
+  ul { padding-left: 18px; }
+  li { margin-bottom: 5px; }
+  code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: var(--navy); }
+  .footer {
+    position: absolute;
+    bottom: 15px;
+    left: 52px;
+    right: 52px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--subtle);
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+  .card {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 15px 17px;
+    border: 1px solid var(--border);
+  }
+  .card-navy { background: var(--tint-navy); border-color: #CBD7E6; }
+  .card-amber { background: var(--tint-amber); border-color: #F6D89E; }
+  .card-teal { background: var(--tint-teal); border-color: #A9DCDC; }
+  .card-green { background: var(--tint-green); border-color: #B2DEC9; }
+  .num-badge {
+    display: inline-flex;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: center;
+    margin-right: 7px;
+    vertical-align: middle;
+  }
+  .kpi {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--amber);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-teal { border-left-color: var(--teal); }
+  .kpi-green { border-left-color: var(--green); }
+  .kpi-navy { border-left-color: var(--navy); }
+  .kpi .label { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi .value { font-size: 26px; font-weight: 800; color: var(--navy); margin: 3px 0; }
+  .kpi .sub { font-size: 11.5px; color: var(--subtle); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 7px 9px; font-weight: 600; }
+  td { padding: 6.5px 9px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  tr.hl td { background: var(--tint-amber); font-weight: 700; color: var(--navy-deep); }
+  .pill {
+    display: inline-block;
+    padding: 2.5px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .pill-teal { background: var(--tint-teal); color: #0E6666; }
+  .pill-green { background: var(--tint-green); color: #116645; }
+  .pill-amber { background: var(--tint-amber); color: #9A6008; }
+  .pill-navy { background: var(--tint-navy); color: var(--navy); }
+  .title-slide {
+    background: linear-gradient(135deg, #0B1F33 0%, #102A43 68%, #163C5A 100%);
+    color: #fff;
+    justify-content: center;
+  }
+  .title-slide h1 { color: #fff; font-size: 44px; max-width: 860px; }
+  .title-slide .subtitle { color: #D9E2EC; font-size: 17px; max-width: 780px; margin: 10px 0 26px; line-height: 1.5; }
+  .title-slide .meta-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 22px; margin-top: 6px; }
+  .title-slide .meta-box {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 10px;
+    padding: 15px 19px;
+  }
+  .title-slide .meta-box h4 { color: var(--amber-soft); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 7px; }
+  .title-slide .meta-box p { color: #F0F4F8; font-size: 13px; line-height: 1.55; }
+  .title-slide .footer { border-top-color: rgba(255,255,255,0.16); color: #BCCCDC; }
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 10px 0 16px;
+    padding: 15px;
+    border: 1.5px dashed #9FB3C8;
+    border-radius: 12px;
+    background: var(--bg);
+  }
+  .flow-box {
+    flex: 1;
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 9px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .flow-box span { display: block; font-size: 10px; font-weight: 400; opacity: 0.88; margin-top: 2px; }
+  .flow-box.amber { background: var(--amber); color: var(--navy-deep); }
+  .flow-box.teal { background: var(--teal); }
+  .flow-box.green { background: var(--green); }
+  .flow-arrow { color: var(--navy); font-size: 18px; font-weight: 800; }
+  .small { font-size: 11.5px; color: var(--muted); }
+  .stage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin-bottom: 14px; }
+  .stage-box { background: var(--bg); border: 1px solid var(--border); border-top: 3px solid var(--teal); border-radius: 8px; padding: 11px 13px; }
+  .stage-box .st { font-size: 10px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stage-box h3 { font-size: 13px; margin: 3px 0; }
+  .stage-box p { font-size: 11.5px; }
+  .note-box {
+    margin-top: auto;
+    margin-bottom: 28px;
+    padding: 9px 13px;
+    background: var(--tint-amber);
+    border-left: 4px solid var(--amber);
+    border-radius: 6px;
+    font-size: 12px;
+    color: #6B4405;
+  }
+  @media print {
+    @page { size: 1120px 630px landscape; margin: 0; }
+    body { background: #fff; padding: 0; gap: 0; }
+    .toolbar { display: none !important; }
+    .slide { border-radius: 0; box-shadow: none; width: 1120px; height: 630px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span id="slideCounter">14 slides · Ctrl+P → Save as PDF</span>
+  <button onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<!-- SLIDE 1: TITLE -->
+<section class="slide title-slide">
+  <div class="kicker" style="color:var(--amber-soft);">STAGE 2 · MASTER BUILD &amp; EVALUATION · ODISHA ENERGY INNOVATION HACKATHON 2027</div>
+  <h1>SolarSaathi 2.1<br/>Rooftop Solar Adoption Platform</h1>
+  <p class="subtitle">Problem Statement 5 · Leakage-free ML solar generation forecasting, OERC 4-slab household advisor, 6-stage adoption navigator, anonymised DISCOM intelligence, audited policy registry, and a tool-grounded AI copilot.</p>
+  <div style="display:flex;gap:10px;margin-bottom:20px;">
+    <span class="pill" style="background:rgba(245,166,35,0.2);color:#FFC857;">11 React + FastAPI Modules</span>
+    <span class="pill" style="background:rgba(20,138,138,0.28);color:#9EE3E3;">11.62% CV WAPE (v3 Ensemble)</span>
+    <span class="pill" style="background:rgba(22,134,91,0.28);color:#A8E6CA;">Firebase Auth + RBAC</span>
+    <span class="pill" style="background:rgba(255,255,255,0.14);color:#F0F4F8;">EN · हिन्दी · ଓଡ଼ିଆ</span>
+  </div>
+  <div class="meta-grid">
+    <div class="meta-box">
+      <h4>Team &amp; Institution</h4>
+      <p><strong>Team:</strong> The Blackouts<br/><strong>Category:</strong> Students · Adani University<br/><strong>Submission:</strong> Stage 2 Build (PanIIT / Tata Power)</p>
+    </div>
+    <div class="meta-box">
+      <h4>Team Members</h4>
+      <p>Dhruvil Vipul Patel (Team Leader) · Jal Alpesh Patel (ML Engineer)<br/>
+      Vraj DineshChandra Patel (Backend Developer) · Mudra Mehul Patel (LLM Developer)<br/>
+      Hetvi Alpesh Patel (Domain Researcher)</p>
+    </div>
+  </div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 1 of 14</span></div>
+</section>
+
+<!-- SLIDE 2: PROBLEM & BASELINE -->
+<section class="slide">
+  <div class="kicker">PROBLEM UNDERSTANDING &amp; MEASURED BASELINE</div>
+  <h2>Why generic solar calculators fail in Odisha</h2>
+  <div class="grid-2" style="margin-bottom:16px;">
+    <div class="card">
+      <h3><span class="num-badge">1</span>The Adoption &amp; Trust Gap</h3>
+      <p>Households hesitate when flat online calculators overpromise savings without slab tariffs or installation steps, and DISCOM planners lack reliable billing analytics turned into human-reviewable action.</p>
+    </div>
+    <div class="card">
+      <h3><span class="num-badge">2</span>Progressive 4-Slab Tariff Reality</h3>
+      <p>OERC FY 2025–26 LT domestic energy charges span four slabs: <strong>₹2.90</strong> (0–50), <strong>₹4.70</strong> (51–200), <strong>₹5.70</strong> (201–400), and <strong>₹6.10/kWh</strong> (401+). Flat average rates misstate real bill savings.</p>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="kpi">
+      <div class="label">Flat 100/kWp (Unconditional)</div>
+      <div class="value">210.58%</div>
+      <div class="sub">Val WAPE · MAE 138.03 kWh · R² -1.355</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Flat 100/kWp (Post-Meter Only)</div>
+      <div class="value">79.81%</div>
+      <div class="sub">Val WAPE · MAE 52.32 kWh · R² 0.112</div>
+    </div>
+    <div class="kpi kpi-green">
+      <div class="label">Our v3 Ensemble (CV Best)</div>
+      <div class="value">11.62%</div>
+      <div class="sub">CV WAPE · 16.91% Val · 80.3% P10–P90</div>
+    </div>
+  </div>
+  <div class="note-box"><strong>Measured Proof:</strong> Tested directly on the official Odisha validation split (<code>val/</code>, 1,800 rows). Static rules fail due to mid-2026 meter rollout timing, missing capacity fields, and consumer-specific load profiles.</div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 2 of 14</span></div>
+</section>
+
+<!-- SLIDE 3: DATASET AUDIT -->
+<section class="slide">
+  <div class="kicker">STAGE 1 · DATASET AUDIT</div>
+  <h2>Understanding <code>rooftop_solar_monthly.parquet</code></h2>
+  <div class="grid-4" style="margin-bottom:16px;">
+    <div class="kpi kpi-navy"><div class="label">Total Records</div><div class="value">11,869</div><div class="sub">Oct 2025 – Sep 2026 (12 mo)</div></div>
+    <div class="kpi kpi-navy"><div class="label">Unique Consumers</div><div class="value">1,100</div><div class="sub">770 train · 166 val · 164 test</div></div>
+    <div class="kpi"><div class="label">Zero-Gen Rows</div><div class="value">70.2%</div><div class="sub">Mid-2026 net-meter rollout</div></div>
+    <div class="kpi kpi-teal"><div class="label">Test Distinct Keys</div><div class="value">1,732</div><div class="sub">From 1,761 rows · 2 empty dates</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Verified Data Integrity Checks</h3>
+      <ul>
+        <li><strong>Zero consumer overlap:</strong> strict consumer split (<code>train∩val=0</code>, <code>train∩test=0</code>, <code>val∩test=0</code>).</li>
+        <li><strong>Exact duplicates:</strong> 2 duplicate rows removed from <code>train/</code> only; <code>val/</code> &amp; <code>test/</code> untouched.</li>
+        <li><strong>Withheld columns excluded:</strong> <code>tot_sol_gen_units_kwh</code>, <code>tot_sol_gen_units_kvh</code>, and <code>gross_cons_units</code>.</li>
+        <li><strong>2 empty test dates preserved:</strong> kept blank in final CSV export per Data Guide p. 14.</li>
+      </ul>
+    </div>
+    <div class="card card-amber">
+      <h3>Critical Domain &amp; Scope Findings</h3>
+      <ul>
+        <li><strong><code>sol_inst_pack</code> = 0</strong> on 34.5% (train), 34.1% (val), and 40.4% (test) of rows—even while generating. Unit unconfirmed.</li>
+        <li><strong>Pre-solar history:</strong> 97.1% train, 98.8% val, and 96.3% test consumers have pre-solar import bills.</li>
+        <li><strong>Rollout surge:</strong> active bills jumped from <strong>3 in May 2026</strong> to <strong>750 in June 2026</strong>.</li>
+        <li><strong>Honest scope:</strong> existing solar consumers only—no non-adopters, roof geometry, or irradiance.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 3 of 14</span></div>
+</section>
+
+<!-- SLIDE 4: ARCHITECTURE -->
+<section class="slide">
+  <div class="kicker">SYSTEM ARCHITECTURE</div>
+  <h2>Production-grade modular architecture — 11 full-stack modules</h2>
+  <div class="flow">
+    <div class="flow-box">Parquet Data<span>statement_5/ (local)</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">ML Pipeline<span>100 leak-free features</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box teal">v3 OOF Ensemble<span>936 labeled consumers</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box green">FastAPI + SQLite<span>Policy Registry · Auth</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box amber">React + TS UI<span>11 Modules · EN/HI/OR</span></div>
+  </div>
+  <div class="grid-3" style="margin-bottom:12px;">
+    <div class="card card-teal">
+      <span class="pill pill-teal">ML OUTPUT</span>
+      <h3 style="margin-top:7px;">ML Lab &amp; Explainable ML</h3>
+      <p>Predicts <code>pred_solar_gen_kwh</code> with P10–P90 split-conformal bands, single/batch CSV scorer, monitoring replay, and non-causal disclosures.</p>
+    </div>
+    <div class="card card-amber">
+      <span class="pill pill-amber">VERIFIED RULES + ESTIMATES</span>
+      <h3 style="margin-top:7px;">Advisor &amp; Adoption Navigator</h3>
+      <p>5-step household wizard, 6-stage adoption checklist, What-If Simulator, and Versioned Policy Registry with official portal links.</p>
+    </div>
+    <div class="card card-navy">
+      <span class="pill pill-navy">GROUNDED TOOLS + SECURITY</span>
+      <h3 style="margin-top:7px;">AI Copilot, Reports &amp; Admin</h3>
+      <p>11 allowlisted deterministic tools + TF-IDF RAG, 6 report types, Firebase JWT auth, multi-user SQLite isolation, and RBAC.</p>
+    </div>
+  </div>
+  <div class="note-box"><strong>Tech Stack:</strong> React 18 · TypeScript · Tailwind CSS · Recharts · Lucide · FastAPI · SQLite · Scikit-learn 1.6.1 · Joblib · Firebase Auth · Backup Streamlit app (<code>app.py</code>).</div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 4 of 14</span></div>
+</section>
+
+<!-- SLIDE 5: FEATURE ENGINEERING -->
+<section class="slide">
+  <div class="kicker">ML METHODOLOGY</div>
+  <h2>100 leakage-free features + self-consumption physics</h2>
+  <div class="grid-2" style="margin-bottom:12px;">
+    <div class="card">
+      <h3>Feature Groups (<code>src/features.py</code>)</h3>
+      <ul>
+        <li><strong>Energy &amp; physics:</strong> import/export, <code>log1p</code>/<code>sqrt</code>, <code>geom_mean</code>, <code>exp_share_of_energy</code>, kVAh flags.</li>
+        <li><strong>MRU / portion types:</strong> <code>LTSOL</code> (93.3% active) vs <code>0SPP</code> (22.3%) vs <code>NSBM</code> (13.1%) vs <code>REGULAR</code> (0.3%).</li>
+        <li><strong>Billing interval &amp; lifecycle:</strong> <code>days_since_prev_bill</code> (+0.214 corr), days since net/gen meter, dup-key context.</li>
+        <li><strong>Pre-solar &amp; lag history:</strong> pre-solar median import (96–99% coverage), rolling-3 lags/leads of <code>imp</code> &amp; <code>exp</code>.</li>
+        <li><strong>Key breakthrough:</strong> <code>self_cons = gen − exp</code> is ≥0 on <strong>99.51%</strong> of active bills!</li>
+      </ul>
+    </div>
+    <div class="card card-teal">
+      <h3>Global Feature Importance (Random Forest)</h3>
+      <svg viewBox="0 0 430 242" width="100%" height="225">
+        <g font-family="Inter, Segoe UI, Arial" font-size="11" fill="#172B4D">
+          <text x="148" y="24" text-anchor="end">tot_exp_units_kwh</text><rect x="156" y="12" width="215" height="16" rx="3" fill="#148A8A"/><text x="377" y="24" font-weight="700">0.392</text>
+          <text x="148" y="53" text-anchor="end">log_exp_kwh</text><rect x="156" y="41" width="184" height="16" rx="3" fill="#148A8A"/><text x="346" y="53" font-weight="700">0.336</text>
+          <text x="148" y="82" text-anchor="end">exp_per_sanc_load</text><rect x="156" y="70" width="39" height="16" rx="3" fill="#F5A623"/><text x="201" y="82" font-weight="700">0.071</text>
+          <text x="148" y="111" text-anchor="end">exp_per_bill_load</text><rect x="156" y="99" width="29" height="16" rx="3" fill="#F5A623"/><text x="191" y="111" font-weight="700">0.052</text>
+          <text x="148" y="140" text-anchor="end">exp_vs_cons_max</text><rect x="156" y="128" width="14" height="16" rx="3" fill="#102A43"/><text x="176" y="140" font-weight="700">0.018</text>
+          <text x="148" y="169" text-anchor="end">cons_exp_max</text><rect x="156" y="157" width="13" height="16" rx="3" fill="#102A43"/><text x="175" y="169" font-weight="700">0.017</text>
+          <text x="148" y="198" text-anchor="end">tot_imp_units_kwh</text><rect x="156" y="186" width="12" height="16" rx="3" fill="#102A43"/><text x="174" y="198" font-weight="700">0.016</text>
+          <text x="148" y="227" text-anchor="end">log_imp_kwh</text><rect x="156" y="215" width="12" height="16" rx="3" fill="#102A43"/><text x="174" y="227" font-weight="700">0.016</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="note-box"><strong>Anti-Leakage Controls:</strong> Automated assertion inside <code>build_features()</code> blocks withheld columns; 5-fold <code>GroupKFold</code> by <code>cons_code</code> tunes models strictly inside <code>train/</code>. Note: batch lag/lead features are retrospective (non-causal).</div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 5 of 14</span></div>
+</section>
+
+<!-- SLIDE 6: MODEL COMPARISON -->
+<section class="slide">
+  <div class="kicker">STAGE 2 · ACTUAL EXPERIMENTAL RESULTS</div>
+  <h2>All ML models beat baselines by a wide margin</h2>
+  <div class="grid-2" style="gap:20px; align-items:center;">
+    <div>
+      <table>
+        <thead>
+          <tr><th>Model</th><th>CV WAPE</th><th>Val WAPE</th><th>Val MAE</th><th>Val R²</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Baseline: Train Mean</td><td>144.17%</td><td>144.13%</td><td>94.47</td><td>-0.000</td></tr>
+          <tr><td>Baseline: Static 100/kWp*</td><td>132.14%</td><td>79.81%</td><td>52.32</td><td>0.112</td></tr>
+          <tr><td>Baseline: Export Only</td><td>43.74%</td><td>44.33%</td><td>29.06</td><td>0.657</td></tr>
+          <tr><td>Random Forest (v1, 51 feat)</td><td>13.12%</td><td>18.59%</td><td>12.19</td><td>0.845</td></tr>
+          <tr><td>Extra Trees (v3)</td><td>12.51%</td><td>18.16%</td><td>11.91</td><td>0.844</td></tr>
+          <tr><td>Bagged 2S-Res HGB (5-seed)</td><td>11.82%</td><td><strong>16.62%</strong></td><td><strong>10.89</strong></td><td><strong>0.858</strong></td></tr>
+          <tr class="hl"><td>Optimal OOF Ensemble v3 ★</td><td><strong>11.62%</strong></td><td>16.91%</td><td>11.08</td><td><strong>0.858</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:8px;">*Post-meter active only (unconditional = 210.58%). <strong>OOF Blend:</strong> 50.4% 2S-Res GBR + 32.2% Bagged 2S-Res HGB + 15.1% ET + 2.4% 2S-RF Log. P10–P90 active coverage: <strong>80.3%</strong>. Sep '26 time holdout: <strong>23.67%</strong>.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:8px;">Validation WAPE (%) — Lower Is Better</h3>
+      <svg viewBox="0 0 420 262" width="100%" height="244">
+        <line x1="50" y1="220" x2="405" y2="220" stroke="#9FB3C8" stroke-width="1"/>
+        <line x1="50" y1="20" x2="50" y2="220" stroke="#9FB3C8" stroke-width="1"/>
+        <g font-family="Inter, Segoe UI, Arial" font-size="10.5" fill="#52647A" text-anchor="end">
+          <text x="44" y="223">0%</text><text x="44" y="158">50%</text><text x="44" y="93">100%</text><text x="44" y="28">150%</text>
+        </g>
+        <rect x="65" y="33" width="38" height="187" rx="3" fill="#9FB3C8"/><text x="84" y="28" font-size="10" text-anchor="middle" fill="#172B4D">144%</text>
+        <rect x="123" y="116" width="38" height="104" rx="3" fill="#627D98"/><text x="142" y="111" font-size="10" text-anchor="middle" fill="#172B4D">80%</text>
+        <rect x="181" y="162" width="38" height="58" rx="3" fill="#334E68"/><text x="200" y="157" font-size="10" text-anchor="middle" fill="#172B4D">44%</text>
+        <rect x="239" y="196" width="38" height="24" rx="3" fill="#102A43"/><text x="258" y="191" font-size="10" text-anchor="middle" fill="#102A43">18.6%</text>
+        <rect x="297" y="198" width="38" height="22" rx="3" fill="#148A8A"/><text x="316" y="193" font-size="10" font-weight="700" text-anchor="middle" fill="#0E6666">16.6%</text>
+        <rect x="355" y="198" width="38" height="22" rx="3" fill="#F5A623"/><text x="374" y="193" font-size="10" font-weight="700" text-anchor="middle" fill="#9A6008">16.9%</text>
+        <line x1="50" y1="211" x2="405" y2="211" stroke="#D64545" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="403" y="207" font-size="9.5" fill="#D64545" text-anchor="end" font-weight="700">Official ~7% floor</text>
+        <g font-family="Inter, Segoe UI, Arial" font-size="9.5" fill="#52647A" text-anchor="middle">
+          <text x="84" y="236">Mean</text>
+          <text x="142" y="236">Static</text><text x="142" y="247">100/kWp</text>
+          <text x="200" y="236">Export</text><text x="200" y="247">Only</text>
+          <text x="258" y="236">RF v1</text><text x="258" y="247">(51 feat)</text>
+          <text x="316" y="236" font-weight="700" fill="#172B4D">Bagged HGB</text><text x="316" y="247" font-weight="700" fill="#172B4D">v3 (5-seed)</text>
+          <text x="374" y="236" font-weight="700" fill="#172B4D">Ensemble</text><text x="374" y="247" font-weight="700" fill="#172B4D">v3 ★</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="note-box"><strong>Metric Choice:</strong> WAPE and MAE are required by Data Guide p. 14 because 70.2% of target rows are 0 (making MAPE undefined/infinite on zero rows).</div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 6 of 14</span></div>
+</section>
+
+<!-- SLIDE 7: ERROR ANALYSIS & EXPLAINABLE ML -->
+<section class="slide">
+  <div class="kicker">DIAGNOSTICS &amp; EXPLAINABLE ML (#/explainable)</div>
+  <h2>Honest error regimes, duplicate-key floor &amp; model limits</h2>
+  <div class="grid-2" style="margin-bottom:14px;">
+    <div class="card">
+      <h3>Error Breakdown by Meter Regime (<code>val/</code>, 1,800 rows)</h3>
+      <table style="margin-top:8px;">
+        <thead><tr><th>Regime</th><th>Rows</th><th>RF MAE</th><th>2S-GB MAE</th></tr></thead>
+        <tbody>
+          <tr><td><code>gen = 0 &amp; exp = 0</code></td><td>1,238</td><td><strong>0.16 kWh</strong></td><td><strong>0.11 kWh</strong></td></tr>
+          <tr><td><code>gen &gt; 0 &amp; exp &gt; 0</code></td><td>528</td><td>31.60 kWh</td><td>30.24 kWh</td></tr>
+          <tr><td><code>gen = 0 &amp; exp &gt; 0</code> (anomaly)</td><td>25</td><td>128.46 kWh</td><td>96.10 kWh</td></tr>
+          <tr><td><code>gen &gt; 0 &amp; exp = 0</code> (zero export)</td><td>9</td><td>205.28 kWh</td><td>210.40 kWh</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:10px;">Top 3 validation consumers drive <strong>22.0%</strong> of absolute error (top 5 drive 32.6%). Excluding 6 anomaly accounts (clean <strong>160/166</strong> slice) drops Val WAPE to <strong>11.96%</strong> (7.73 kWh MAE).</p>
+    </div>
+    <div class="card card-navy">
+      <h3>Dedicated Explainable ML Workspace</h3>
+      <div class="kpi kpi-navy" style="margin:8px 0 10px;"><div class="label">Official Test Duplicate-Key Floor</div><div class="value">~7.0%</div><div class="sub">Train floor: 5.86% · Val floor: 3.87%</div></div>
+      <ul>
+        <li><strong>Ensemble weights donut:</strong> 50.4% 2S-Res GBR, 32.2% Bagged HGB, 15.1% ET, 2.4% 2S-RF Log.</li>
+        <li><strong>"What influenced this prediction?"</strong> input inspector.</li>
+        <li><strong>Explicit honesty:</strong> labels global importance as <em>not</em> per-record SHAP and <em>not</em> causal effect.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note-box"><strong>Selection Discipline:</strong> Final model selection stayed strictly on <strong>5-fold GroupKFold CV</strong>—never cherry-picking on <code>val/</code> or hiding the <code>Sep '26</code> temporal holdout (23.67% WAPE).</div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 7 of 14</span></div>
+</section>
+
+<!-- SLIDE 8: HOUSEHOLD ADVISOR -->
+<section class="slide">
+  <div class="kicker">MODULE 1 · GUIDED 5-STEP HOUSEHOLD CONSULTATION (#/advisor)</div>
+  <h2>Household Solar Advisor with verified Odisha rules</h2>
+  <div class="grid-2" style="margin-bottom:14px;">
+    <div class="card card-amber">
+      <span class="pill pill-amber">OERC FY 2025–26 LT DOMESTIC</span>
+      <h3 style="margin-top:7px;">Progressive 4-Slab Tariff</h3>
+      <table style="margin-top:6px;">
+        <thead><tr><th>Monthly Slab</th><th>Energy Charge</th></tr></thead>
+        <tbody>
+          <tr><td>0 – 50 units</td><td>₹2.90 / kWh</td></tr>
+          <tr><td>51 – 200 units</td><td>₹4.70 / kWh</td></tr>
+          <tr><td>201 – 400 units</td><td>₹5.70 / kWh</td></tr>
+          <tr><td>401+ units</td><td>₹6.10 / kWh</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:6px;">Switch between bill-only, kWh, or both. Excludes fixed charges/duty/rebates.</p>
+    </div>
+    <div class="card card-green">
+      <span class="pill pill-green">PM SURYA GHAR CFA (VERIFIED)</span>
+      <h3 style="margin-top:7px;">Central Financial Assistance</h3>
+      <table style="margin-top:6px;">
+        <thead><tr><th>System Capacity</th><th>Central Subsidy</th></tr></thead>
+        <tbody>
+          <tr><td>1 kW</td><td><strong>₹30,000</strong></td></tr>
+          <tr><td>2 kW</td><td><strong>₹60,000</strong></td></tr>
+          <tr><td>3 kW – 10 kW (capped at 3 kW)</td><td><strong>₹78,000</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:6px;">Source: MNRE / myScheme.gov.in · <strong>₹0</strong> Odisha state top-up assumed.</p>
+    </div>
+  </div>
+  <div class="card" style="background:var(--navy-deep);color:#fff;border:none;">
+    <h3 style="color:var(--amber-soft);margin-bottom:9px;">Step 5 Recommendation Hero (300 kWh/mo · 3 kW · ₹60k/kW assumed)</h3>
+    <div class="grid-4">
+      <div class="kpi" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.12);border-left-color:var(--amber);"><div class="label" style="color:#BCCCDC;">Est. Generation</div><div class="value" style="font-size:21px;color:#fff;">360 kWh/mo</div><div class="sub" style="color:#9FB3C8;">4,320 kWh/yr (editable)</div></div>
+      <div class="kpi" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.12);border-left-color:var(--teal);"><div class="label" style="color:#BCCCDC;">Energy Bill</div><div class="value" style="font-size:21px;color:#fff;">₹1,420 → ₹0</div><div class="sub" style="color:#9FB3C8;">Before → net offset*</div></div>
+      <div class="kpi" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.12);border-left-color:var(--green);"><div class="label" style="color:#BCCCDC;">Net Cost After CFA</div><div class="value" style="font-size:21px;color:#fff;">₹1,02,000</div><div class="sub" style="color:#9FB3C8;">₹1,80,000 − ₹78,000</div></div>
+      <div class="kpi" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.12);border-left-color:var(--amber-soft);"><div class="label" style="color:#BCCCDC;">Simple Payback</div><div class="value" style="font-size:21px;color:#fff;">~5.99 yrs</div><div class="sub" style="color:#9FB3C8;">3-option comparison + tabs</div></div>
+    </div>
+  </div>
+  <div class="note-box"><strong>Guided Flow:</strong> Details → Usage → Rooftop (sq ft/sq m, orientation, shading) → Preferences → Recommendation, with expandable <em>"Why are we recommending this system?"</em> and direct handoff to <strong>Solar Adoption Navigator</strong>.</div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 8 of 14</span></div>
+</section>
+
+<!-- SLIDE 9: ADOPTION NAVIGATOR & POLICY REGISTRY -->
+<section class="slide">
+  <div class="kicker">NEW IN 2.1 · ACTIONABLE GUIDANCE &amp; GOVERNANCE</div>
+  <h2>Solar Adoption Navigator &amp; Versioned Policy Registry</h2>
+  <div class="stage-grid">
+    <div class="stage-box"><div class="st">Stage 1</div><h3>Household Readiness</h3><p>Confirm rooftop area, load, budget &amp; key assumptions.</p></div>
+    <div class="stage-box"><div class="st">Stage 2</div><h3>Scheme &amp; Application</h3><p>Review PM Surya Ghar eligibility &amp; official portal steps.</p></div>
+    <div class="stage-box"><div class="st">Stage 3</div><h3>DISCOM &amp; Vendor</h3><p>Utility checklist &amp; official registered-vendor sources.</p></div>
+    <div class="stage-box" style="border-top-color:var(--green);"><div class="st" style="color:var(--green);">Stage 4</div><h3>Installation Prep</h3><p>Module/inverter specs, safety &amp; electrical checklist.</p></div>
+    <div class="stage-box" style="border-top-color:var(--green);"><div class="st" style="color:var(--green);">Stage 5</div><h3>Inspection &amp; Net-Meter</h3><p>Track DISCOM inspection &amp; commissioning status.</p></div>
+    <div class="stage-box" style="border-top-color:var(--amber);"><div class="st" style="color:#9A6008;">Stage 6</div><h3>Subsidy &amp; Care</h3><p>Documentation, status tracking &amp; maintenance guide.</p></div>
+  </div>
+  <div class="grid-2">
+    <div class="card card-teal">
+      <h3>Interactive Checklist &amp; Official Portals Only</h3>
+      <ul>
+        <li>Linked directly from Advisor Step 5 (<code>Start My Solar Journey</code>).</li>
+        <li><strong>Readiness Completion %:</strong> transparent checklist metric (<em>not</em> an ML probability), notes, save/reset, and <strong>Readiness Report</strong>.</li>
+        <li>Verified links only: <code>mnre.gov.in</code>, <code>pmsuryaghar.gov.in</code>, <code>oredaodisha.com</code>, <code>orierc.org</code>, <code>myscheme.gov.in</code>.</li>
+      </ul>
+    </div>
+    <div class="card card-navy">
+      <h3>Versioned Policy Registry (5 Published Seeds)</h3>
+      <ul>
+        <li><code>pm_surya_ghar_cfa</code> · <code>oerc_lt_domestic_slabs</code></li>
+        <li><code>cea_co2_factor</code> (0.675 kg CO₂/kWh, v22.0)</li>
+        <li><code>odisha_net_metering</code> · <code>mnre_rooftop_area_rule</code></li>
+        <li>Admin lifecycle: <code>draft → under_review → verified → published → expired / archived</code> with audit log.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note-box"><strong>No Fake Automation:</strong> Navigator tracks user-recorded progress and official guidance only—never auto-submitting government applications, booking vendors, or guaranteeing subsidy payouts.</div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 9 of 14</span></div>
+</section>
+
+<!-- SLIDE 10: DISCOM INTELLIGENCE -->
+<section class="slide">
+  <div class="kicker">MODULE 2 · UTILITY PLANNER VIEW (#/discom)</div>
+  <h2>Anonymised DISCOM Intelligence (<code>train/</code> + <code>val/</code>, 936 consumers)</h2>
+  <div class="grid-2" style="gap:18px;">
+    <div class="card">
+      <h3>Mid-2026 Solar Rollout Surge (Active Bills/Month)</h3>
+      <svg viewBox="0 0 430 220" width="100%" height="205">
+        <line x1="42" y1="185" x2="410" y2="185" stroke="#9FB3C8" stroke-width="1"/>
+        <g fill="#F5A623">
+          <rect x="48" y="184" width="22" height="1"/><rect x="78" y="184" width="22" height="1"/>
+          <rect x="108" y="184" width="22" height="1"/><rect x="138" y="184" width="22" height="1"/>
+          <rect x="168" y="184" width="22" height="1"/><rect x="198" y="184" width="22" height="1"/>
+          <rect x="228" y="184" width="22" height="1"/><rect x="258" y="183" width="22" height="2"/>
+          <rect x="288" y="44" width="22" height="141" rx="2"/><rect x="318" y="54" width="22" height="131" rx="2"/>
+          <rect x="348" y="41" width="22" height="144" rx="2"/><rect x="378" y="39" width="22" height="146" rx="2"/>
+        </g>
+        <g font-family="Inter, Segoe UI, Arial" font-size="9" fill="#52647A" text-anchor="middle">
+          <text x="59" y="200">Oct</text><text x="89" y="200">Nov</text><text x="119" y="200">Dec</text>
+          <text x="149" y="200">Jan</text><text x="179" y="200">Feb</text><text x="209" y="200">Mar</text>
+          <text x="239" y="200">Apr</text><text x="269" y="200">May</text>
+          <text x="299" y="200" font-weight="700" fill="#172B4D">Jun</text><text x="329" y="200">Jul</text>
+          <text x="359" y="200">Aug</text><text x="389" y="200">Sep</text>
+          <text x="269" y="177" fill="#8190A5">3</text>
+          <text x="299" y="38" fill="#9A6008" font-weight="700">750</text>
+          <text x="329" y="48" fill="#9A6008" font-weight="700">699</text>
+          <text x="359" y="35" fill="#9A6008" font-weight="700">768</text>
+          <text x="389" y="33" fill="#9A6008" font-weight="700">779</text>
+        </g>
+      </svg>
+      <p class="small">June 2026 accounts for <strong>188.6 MWh</strong> generated &amp; <strong>107.8 MWh</strong> exported in labeled splits.</p>
+    </div>
+    <div class="card">
+      <h3>Total Reported Generation by Circle (kWh)</h3>
+      <svg viewBox="0 0 430 220" width="100%" height="205">
+        <g font-family="Inter, Segoe UI, Arial" font-size="11" fill="#172B4D">
+          <text x="142" y="36" text-anchor="end">Bhubaneswar - I (249)</text><rect x="150" y="23" width="205" height="20" rx="3" fill="#102A43"/><text x="361" y="37" font-weight="700">241.8k</text>
+          <text x="142" y="76" text-anchor="end">Cuttack (246)</text><rect x="150" y="63" width="135" height="20" rx="3" fill="#148A8A"/><text x="291" y="77" font-weight="700">158.9k</text>
+          <text x="142" y="116" text-anchor="end">Bhubaneswar - II (131)</text><rect x="150" y="103" width="87" height="20" rx="3" fill="#F5A623"/><text x="243" y="117" font-weight="700">102.4k</text>
+          <text x="142" y="156" text-anchor="end">Dhenkanal (133)</text><rect x="150" y="143" width="87" height="20" rx="3" fill="#F5A623"/><text x="243" y="157" font-weight="700">102.3k</text>
+          <text x="142" y="196" text-anchor="end">Paradeep (177)</text><rect x="150" y="183" width="59" height="20" rx="3" fill="#627D98"/><text x="215" y="197" font-weight="700">69.9k</text>
+        </g>
+      </svg>
+      <p class="small">Interactive 5-circle Odisha Schematic Explorer (honest missing-GeoJSON notice), repeated <code>circles=</code> params fix comma-in-name filtering.</p>
+    </div>
+  </div>
+  <div class="note-box"><strong>Strict Privacy &amp; Scope:</strong> All records masked as <code>Consumer-XXXX</code> with zero invented GPS coordinates or non-adopter propensity scores.</div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 10 of 14</span></div>
+</section>
+
+<!-- SLIDE 11: AI COPILOT -->
+<section class="slide">
+  <div class="kicker">MODULE 3 · TOOL-ENABLED GROUNDED AI (#/copilot)</div>
+  <h2>Solar AI Copilot — 11 deterministic tools + TF-IDF RAG</h2>
+  <div class="grid-2" style="margin-bottom:14px;">
+    <div class="card card-navy">
+      <h3>3-Pane Workspace &amp; Controlled Tools</h3>
+      <ul>
+        <li>Session search, new/rename/delete, persisted 👍/👎 feedback, and inline structured Sizing / Savings / ML cards.</li>
+        <li><strong>11 allowlisted backend tools:</strong> solar sizing, savings, tariff, subsidy, ML prediction, model explanation, DISCOM analytics, knowledge RAG, scenarios, Adoption Navigator, and reports.</li>
+        <li>Every calculation executes in deterministic Python—<strong>never invented by an LLM</strong>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Safety, Grounding &amp; Offline Resilience</h3>
+      <ul>
+        <li><strong>Source citations</strong> + publisher/last-verified metadata from the Knowledge Hub &amp; Policy Registry.</li>
+        <li><strong>Prompt-injection filter</strong> + zero arbitrary SQL/shell execution.</li>
+        <li><strong>3 operating modes:</strong> Offline deterministic RAG (default, zero API keys), optional <code>OPENAI_API_KEY</code>, or local <code>OLLAMA_BASE_URL</code>.</li>
+        <li><strong>Read-only advisor:</strong> never submits portal applications automatically.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card card-teal">
+    <h3>Complete Companion Modules</h3>
+    <div class="grid-3" style="margin-top:6px;">
+      <p><strong>What-If Simulator:</strong> Sliders, named scenario CRUD, SQLite save, sensitivity tornado.</p>
+      <p><strong>Knowledge Hub:</strong> Searchable, category-filtered official guides &amp; reading drawer.</p>
+      <p><strong>Reports (6 types):</strong> Household, Readiness, Scenario, Model, DISCOM, Prediction (<code>HTML</code>/<code>CSV</code>/Print).</p>
+    </div>
+  </div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 11 of 14</span></div>
+</section>
+
+<!-- SLIDE 12: SECURITY, AUTH & UX -->
+<section class="slide">
+  <div class="kicker">SECURITY, MULTI-USER ISOLATION &amp; ACCESSIBILITY</div>
+  <h2>Enterprise hardening built into the hackathon MVP</h2>
+  <div class="grid-2" style="margin-bottom:14px;">
+    <div class="card card-green">
+      <h3>Authentication, RBAC &amp; Isolation</h3>
+      <ul>
+        <li><strong>Firebase JWT Verifier:</strong> pure-Python Google public-cert verification (no service-account JSON required); optional Sign-In (Google / Email+Password / Reset).</li>
+        <li><strong>Auto-Bearer API client:</strong> <code>api.ts</code> attaches ID tokens automatically with a <code>25s</code> timeout.</li>
+        <li><strong>Multi-user SQLite isolation:</strong> <code>owner_uid</code> migrations + indexes across sessions, reports, scenarios, assessments, and journeys.</li>
+        <li><strong>Fail-closed RBAC:</strong> <code>401/403</code> on admin logs, reloads, policies, and knowledge review; logs redacted for non-admins.</li>
+      </ul>
+    </div>
+    <div class="card card-amber">
+      <h3>API Hardening &amp; Inclusive UX</h3>
+      <ul>
+        <li>Sliding-window rate limiter (<code>429</code>) and CSV upload size limit (<code>413</code>).</li>
+        <li><strong>Full Light &amp; Dark themes</strong> using semantic Navy/Amber/Teal/Green tokens and WCAG-friendly contrast.</li>
+        <li><strong>Multilingual i18n:</strong> live toggle across <strong>English, हिन्दी, and ଓଡ଼ିଆ</strong>.</li>
+        <li><strong><code>Ctrl/Cmd+K</code> Command Palette</strong> across all 11 routes + live knowledge search; responsive <code>390–1440px</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note-box"><strong>Secret Hygiene:</strong> <code>.env</code> and <code>solarsaathi/frontend/.env.local</code> are strictly gitignored; only clean placeholders live in <code>.env.example</code>. Admin privileges require explicit <code>SOLARSAATHI_ADMIN_EMAILS</code>.</div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 12 of 14</span></div>
+</section>
+
+<!-- SLIDE 13: TESTING & COMPLIANCE -->
+<section class="slide">
+  <div class="kicker">QUALITY, VERIFICATION &amp; NDA COMPLIANCE</div>
+  <h2>Everything verified end-to-end — zero unverified claims</h2>
+  <div class="grid-4" style="margin-bottom:14px;">
+    <div class="kpi kpi-green"><div class="label">Pytest Suite</div><div class="value">13 / 13</div><div class="sub">Passed (1 Starlette warning)</div></div>
+    <div class="kpi kpi-green"><div class="label">TS &amp; Vite Build</div><div class="value">0 errors</div><div class="sub">2,026 modules compiled</div></div>
+    <div class="kpi kpi-teal"><div class="label">Live Browser QA</div><div class="value">0 errors</div><div class="sub">Journeys A–F + 390–1440px</div></div>
+    <div class="kpi kpi-navy"><div class="label">Safe Upload Files</div><div class="value">98</div><div class="sub">check_repo_safe.py [PASS]</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Key Automated Checks Verified</h3>
+      <ul>
+        <li>Two-user SQLite isolation (User A vs User B).</li>
+        <li>Policy Registry create, lifecycle transition &amp; audit log.</li>
+        <li>Fail-closed <code>403</code> on <code>/api/admin/logs</code> &amp; <code>/api/admin/policies</code>.</li>
+        <li><code>Electrical Circle,Cuttack</code> comma-in-name regression + empty slice <code>200</code>.</li>
+        <li>Minimal 4-col CSV upload + official export (<code>1,732</code> keys, <code>2</code> empty dates).</li>
+      </ul>
+    </div>
+    <div class="card card-amber">
+      <h3>NDA &amp; Data Protection (Data Guide p. 16)</h3>
+      <ul>
+        <li><code>github_upload/</code> stages <strong>98 code/doc files only</strong>.</li>
+        <li>Excluded by <code>.gitignore</code> &amp; scanner: <code>statement_5/</code>, <code>outputs/</code>, <code>artifacts/</code>, <code>*.joblib</code>, <code>*.db</code>, <code>.env*</code>, <code>backups/</code>.</li>
+        <li>Local dataset &amp; trained <code>.joblib</code> models scheduled for deletion by <strong>31 Jan 2027</strong>.</li>
+        <li>Error logs verified clean (<code>0</code> rows in local <code>error_logs</code>).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note-box"><strong>One-Click Reproducibility:</strong> Windows <code>run_solarsaathi.bat</code> starts FastAPI (<code>:8000</code>) + React (<code>:5173</code>); backup Streamlit runs via <code>run_app.bat</code> (<code>:8501</code>).</div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 13 of 14</span></div>
+</section>
+
+<!-- SLIDE 14: LIMITATIONS, ROADMAP & CLOSE -->
+<section class="slide">
+  <div class="kicker">LIMITATIONS, PILOT ROADMAP &amp; CLOSE</div>
+  <h2>Honest boundaries &amp; path to real-world pilot deployment</h2>
+  <div class="grid-3" style="margin-bottom:18px;">
+    <div class="card">
+      <h3>1. Data Needed Next</h3>
+      <ul>
+        <li>Non-solar billing data for genuine <strong>adopter propensity ranking</strong>.</li>
+        <li>Confirm <code>sol_inst_pack</code> unit &amp; fill 34–40% missing values.</li>
+        <li>Odisha district GeoJSON + public irradiance/weather feeds.</li>
+      </ul>
+    </div>
+    <div class="card card-teal">
+      <h3>2. Production Roadmap</h3>
+      <ul>
+        <li>Migrate local SQLite → managed Postgres + persistent cloud object storage.</li>
+        <li>Add per-record SHAP explanations &amp; PSI/KS drift monitoring.</li>
+        <li>Pilot in one Odisha DISCOM circle with quarterly retraining.</li>
+      </ul>
+    </div>
+    <div class="card card-amber">
+      <h3>3. Stage 1 Impact Context*</h3>
+      <p style="margin-bottom:7px;"><em>Illustrative concept projections (not measured ML results):</em></p>
+      <ul>
+        <li>Target: 10k extra homes → ~28,800 MWh/yr</li>
+        <li>Model: DISCOM annual licence; free for households</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="background:linear-gradient(135deg,#0B1F33,#102A43);color:#fff;text-align:center;padding:28px;border:none;">
+    <h2 style="color:var(--amber-soft);margin-bottom:8px;font-size:30px;">Thank You — Questions?</h2>
+    <p style="color:#E2E8F0;font-size:15px;margin-bottom:6px;">Team <strong>The Blackouts</strong> · Adani University · SolarSaathi 2.1</p>
+    <p style="color:#9FB3C8;font-size:12.5px;">Problem 5: Rooftop Solar Adoption Acceleration Platform · Odisha Energy Innovation Hackathon 2027</p>
+  </div>
+  <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 14 of 14</span></div>
+</section>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('slideCounter');
+  let idx = 0;
+  function go(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    counter.textContent = `Slide ${idx + 1} / ${slides.length} · Ctrl+P → Save as PDF`;
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(idx + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(idx - 1);
+  });
+</script>
+</body>
+</html>
