@@ -409,7 +409,8 @@ def answer_copilot(
 
     lang_note = {"hi": "Respond in clear Hindi.", "or": "Respond in clear Odia."}.get(lang, "Respond in clear English.")
     safe_grounding = _sanitize_text(offline_reply)
-        if is_unmatched:
+    is_unmatched = safe_grounding.startswith("I don't have verified SolarSaathi data")
+    if is_unmatched:
         system_prompt = (
             "You are SolarSaathi Copilot (read-only guidance assistant, NOT autonomous). "
             "Answer naturally, warmly, and concisely (including greetings and general solar/energy questions). "
