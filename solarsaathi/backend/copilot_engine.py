@@ -409,15 +409,14 @@ def answer_copilot(
 
     lang_note = {"hi": "Respond in clear Hindi.", "or": "Respond in clear Odia."}.get(lang, "Respond in clear English.")
     safe_grounding = _sanitize_text(offline_reply)
-    is_unmatched = safe_grounding.startswith("I don't have verified SolarSaathi data")
-    if is_unmatched:
+        if is_unmatched:
         system_prompt = (
             "You are SolarSaathi Copilot (read-only guidance assistant, NOT autonomous). "
-            "SolarSaathi has no specific local dataset or Policy Registry match for this question. "
-            "Start your reply with: 'Note: General AI guidance (not verified in SolarSaathi Policy Registry):' "
-            "and give a concise, accurate general answer (especially for solar, electricity, energy, or sustainability topics). "
+            "Answer naturally, warmly, and concisely (including greetings and general solar/energy questions). "
+            "Do NOT start your reply with any disclaimer prefix. "
             "STRICT SAFETY RULES: Never invent Odisha electricity tariffs, state subsidies, government policy amounts, "
-            "guaranteed savings, or SolarSaathi ML model metrics. If asked for specific current prices/policies, say they must be verified officially. "
+            "guaranteed savings, or SolarSaathi ML model metrics. If asked for specific current prices or official policies "
+            "not provided to you, state clearly that they must be checked on the official portal. "
             "Format clearly with short headings, bold key numbers, and concise bullet points separated by blank lines. "
             f"{lang_note}"
         )
