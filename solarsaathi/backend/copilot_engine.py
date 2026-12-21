@@ -394,7 +394,7 @@ def answer_copilot(
     lang: str = "en",
 ) -> dict[str, Any]:
     offline_reply, citations, tools_used, tool_outputs = _build_offline_composite(question, advisor_result, model_metrics)
-        gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     openai_key = os.getenv("OPENAI_API_KEY", "").strip()
     api_key = gemini_key or openai_key
     if not api_key and not OLLAMA_BASE_URL:
