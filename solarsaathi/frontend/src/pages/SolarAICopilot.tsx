@@ -19,6 +19,95 @@ import { formatINR } from "../lib/format";
 import type { Lang, PageId } from "../lib/i18n";
 import type { AdvisorResult, ChatMessage, CopilotSession, ReadinessResponse } from "../lib/types";
 
+function renderInline(text: string): React.ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-ink dark:text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[11.5px] dark:bg-slate-700/70"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function FormattedMessage({ content, isUser }: { content: string; isUser: boolean }) {
+  if (isUser) {
+    return <div className="whitespace-pre-wrap">{content}</div>;
+  }
+  const blocks = content.replace(/\r\n/g, "\n").split(/\n{2,}/);
+  return (
+    <div className="space-y-2.5">
+      {blocks.map((block, bIdx) => {
+        const lines = block.split("\n").filter((l) => l.trim().length > 0);
+        if (lines.length === 0) return null;
+
+        const isBullet = lines.every((l) => /^\s*(?:[-*•])\s+/.test(l));
+        if (isBullet) {
+          return (
+            <ul key={bIdx} className="list-disc space-y-1 pl-5">
+              {lines.map((l, li) => (
+                <li key={li}>{renderInline(l.replace(/^\s*(?:[-*•])\s+/, ""))}</li>
+              ))}
+            </ul>
+          );
+        }
+
+        const isOrdered = lines.every((l) => /^\s*\d+[.)]\s+/.test(l));
+        if (isOrdered) {
+          return (
+            <ol key={bIdx} className="list-decimal space-y-1 pl-5">
+              {lines.map((l, li) => (
+                <li key={li}>{renderInline(l.replace(/^\s*\d+[.)]\s+/, ""))}</li>
+              ))}
+            </ol>
+          );
+        }
+
+        return (
+          <div key={bIdx} className="space-y-1">
+            {lines.map((line, li) => {
+              const heading = line.match(/^#{1,3}\s+(.*)$/);
+              if (heading) {
+                return (
+                  <h4 key={li} className="pt-0.5 text-[13.5px] font-bold text-ink dark:text-white">
+                    {renderInline(heading[1])}
+                  </h4>
+                );
+              }
+              if (/^\s*(?:[-*•])\s+/.test(line)) {
+                return (
+                  <div key={li} className="flex gap-2 pl-1">
+                    <span className="mt-[2px] text-solar-teal">•</span>
+                    <span>{renderInline(line.replace(/^\s*(?:[-*•])\s+/, ""))}</span>
+                  </div>
+                );
+              }
+              return (
+                <p key={li} className="leading-relaxed">
+                  {renderInline(line)}
+                </p>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function SolarAICopilot({
   advisorResult,
   onNavigate,
@@ -258,11 +347,7 @@ export default function SolarAICopilot({
                         : "border border-line bg-surface-secondary/45 text-ink dark:border-dark-border dark:bg-dark-secondary dark:text-slate-100"
                     }`}
                   >
-                    <div className="space-y-2 whitespace-pre-wrap">
-                      {m.content.split("\n\n").map((p, idx) => (
-                        <p key={idx}>{p.replace(/\*\*/g, "")}</p>
-                      ))}
-                    </div>
+                    <FormattedMessage content={m.content} isUser={m.role === "user"} />
 
                     {/* Structured Tool Output Cards */}
                     {m.tool_outputs?.sizing && (
