@@ -135,7 +135,7 @@ export function AuthModal() {
           <form onSubmit={handleSubmit} className="space-y-3">
             {mode === "signup" && (
               <FormField label="Full Name">
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Dhruvil Patel" className={inputCls} />
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Jal Patel" className={inputCls} />
               </FormField>
             )}
             <FormField label="Email Address" required>
