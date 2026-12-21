@@ -418,6 +418,7 @@ def answer_copilot(
             "and give a concise, accurate general answer (especially for solar, electricity, energy, or sustainability topics). "
             "STRICT SAFETY RULES: Never invent Odisha electricity tariffs, state subsidies, government policy amounts, "
             "guaranteed savings, or SolarSaathi ML model metrics. If asked for specific current prices/policies, say they must be verified officially. "
+            "Format clearly with short headings, bold key numbers, and concise bullet points separated by blank lines. "
             f"{lang_note}"
         )
     else:
@@ -425,6 +426,7 @@ def answer_copilot(
             "You are SolarSaathi Copilot (read-only guidance assistant, NOT autonomous). STRICT RULES: "
             "Rephrase/explain clearly using ONLY the verified facts in GROUNDING below. Do not invent numbers, "
             "state top-ups, guaranteed savings, or policies. Distinguish energy-charge estimates from total bills and ML predictions. "
+            "Format clearly with short headings, bold key numbers, and concise bullet points separated by blank lines. "
             f"{lang_note}\n\nGROUNDING:\n{safe_grounding}"
         )
     msgs: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
