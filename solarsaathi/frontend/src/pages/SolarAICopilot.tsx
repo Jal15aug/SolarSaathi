@@ -390,7 +390,15 @@ export default function SolarAICopilot({
 
                     {m.role === "assistant" && (
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-ink-muted">
-                        <span>{m.mode}</span>
+                        <span>
+  {m.provider === "cloud_llm"
+    ? m.mode?.includes("unverified")
+      ? "General AI Guidance (not Policy Registry verified)"
+      : "SolarSaathi Assistant · Verified Guidance"
+    : m.mode?.startsWith("Offline Fallback")
+      ? "Offline Guidance"
+      : "SolarSaathi Assistant"}
+</span>
                         <div className="flex items-center gap-1">
                           <button
                             title="Copy response"
