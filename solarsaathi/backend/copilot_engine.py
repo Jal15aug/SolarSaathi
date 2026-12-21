@@ -394,7 +394,9 @@ def answer_copilot(
     lang: str = "en",
 ) -> dict[str, Any]:
     offline_reply, citations, tools_used, tool_outputs = _build_offline_composite(question, advisor_result, model_metrics)
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+        gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    api_key = gemini_key or openai_key
     if not api_key and not OLLAMA_BASE_URL:
         return {
             "reply": offline_reply,
@@ -407,12 +409,24 @@ def answer_copilot(
 
     lang_note = {"hi": "Respond in clear Hindi.", "or": "Respond in clear Odia."}.get(lang, "Respond in clear English.")
     safe_grounding = _sanitize_text(offline_reply)
-    system_prompt = (
-        "You are SolarSaathi Copilot (read-only guidance assistant, NOT autonomous). STRICT RULES: "
-        "Rephrase/explain clearly using ONLY the verified facts in GROUNDING below. Do not invent numbers, "
-        "state top-ups, guaranteed savings, or policies. Distinguish energy-charge estimates from total bills and ML predictions. "
-        f"{lang_note}\n\nGROUNDING:\n{safe_grounding}"
-    )
+    is_unmatched = safe_grounding.startswith("I don't have verified SolarSaathi data")
+    if is_unmatched:
+        system_prompt = (
+            "You are SolarSaathi Copilot (read-only guidance assistant, NOT autonomous). "
+            "SolarSaathi has no specific local dataset or Policy Registry match for this question. "
+            "Start your reply with: 'Note: General AI guidance (not verified in SolarSaathi Policy Registry):' "
+            "and give a concise, accurate general answer (especially for solar, electricity, energy, or sustainability topics). "
+            "STRICT SAFETY RULES: Never invent Odisha electricity tariffs, state subsidies, government policy amounts, "
+            "guaranteed savings, or SolarSaathi ML model metrics. If asked for specific current prices/policies, say they must be verified officially. "
+            f"{lang_note}"
+        )
+    else:
+        system_prompt = (
+            "You are SolarSaathi Copilot (read-only guidance assistant, NOT autonomous). STRICT RULES: "
+            "Rephrase/explain clearly using ONLY the verified facts in GROUNDING below. Do not invent numbers, "
+            "state top-ups, guaranteed savings, or policies. Distinguish energy-charge estimates from total bills and ML predictions. "
+            f"{lang_note}\n\nGROUNDING:\n{safe_grounding}"
+        )
     msgs: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
     for h in (history or [])[-6:]:
         role = h.get("role")
@@ -447,18 +461,27 @@ def answer_copilot(
                 "tool_outputs": tool_outputs,
             }
 
-    model_name = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+    if gemini_key:
+        endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+        model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+        provider_label = "Gemini"
+    else:
+        endpoint = "https://api.openai.com/v1/chat/completions"
+        model_name = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+        provider_label = "Cloud LLM"
+
     try:
         resp = requests.post(
-            "https://api.openai.com/v1/chat/completions",
+            endpoint,
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             data=json.dumps({"model": model_name, "temperature": 0.2, "max_tokens": 500, "messages": msgs}),
             timeout=25,
         )
         resp.raise_for_status()
+        mode_tag = "general AI, unverified" if is_unmatched else "grounded"
         return {
             "reply": resp.json()["choices"][0]["message"]["content"].strip(),
-            "mode": f"Cloud LLM ({model_name}, grounded)",
+            "mode": f"{provider_label} ({model_name}, {mode_tag})",
             "provider": "cloud_llm",
             "citations": citations,
             "tools_used": tools_used,
