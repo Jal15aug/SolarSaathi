@@ -221,10 +221,10 @@
     color: #6B4405;
   }
   @media print {
-    @page { size: 1120px 630px landscape; margin: 0; }
-    body { background: #fff; padding: 0; gap: 0; }
+    @page { size: 296.33mm 166.69mm; margin: 0; }
+    html, body { width: 296.33mm; background: #fff; padding: 0; margin: 0; gap: 0; display: block; }
     .toolbar { display: none !important; }
-    .slide { border-radius: 0; box-shadow: none; width: 1120px; height: 630px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .slide { border-radius: 0; box-shadow: none; width: 296.33mm; height: 166.69mm; margin: 0; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
 </head>
@@ -272,7 +272,7 @@
     </div>
     <div class="card">
       <h3><span class="num-badge">2</span>Progressive 4-Slab Tariff Reality</h3>
-      <p>OERC FY 2025–26 LT domestic energy charges span four slabs: <strong>₹2.90</strong> (0–50), <strong>₹4.70</strong> (51–200), <strong>₹5.70</strong> (201–400), and <strong>₹6.10/kWh</strong> (401+). Flat average rates misstate real bill savings.</p>
+      <p>OERC FY 2026–27 LT domestic energy charges span four slabs: <strong>₹2.90</strong> (0–50), <strong>₹4.70</strong> (51–200), <strong>₹5.70</strong> (201–400), and <strong>₹6.10/kWh</strong> (401+). Flat average rates misstate real bill savings.</p>
     </div>
   </div>
   <div class="grid-3">
@@ -491,7 +491,7 @@
   <h2>Household Solar Advisor with verified Odisha rules</h2>
   <div class="grid-2" style="margin-bottom:14px;">
     <div class="card card-amber">
-      <span class="pill pill-amber">OERC FY 2025–26 LT DOMESTIC</span>
+      <span class="pill pill-amber">OERC FY 2026–27 LT DOMESTIC</span>
       <h3 style="margin-top:7px;">Progressive 4-Slab Tariff</h3>
       <table style="margin-top:6px;">
         <thead><tr><th>Monthly Slab</th><th>Energy Charge</th></tr></thead>
@@ -634,7 +634,7 @@
       <ul>
         <li><strong>Source citations</strong> + publisher/last-verified metadata from the Knowledge Hub &amp; Policy Registry.</li>
         <li><strong>Prompt-injection filter</strong> + zero arbitrary SQL/shell execution.</li>
-        <li><strong>3 operating modes:</strong> Offline deterministic RAG (default, zero API keys), optional <code>OPENAI_API_KEY</code>, or local <code>OLLAMA_BASE_URL</code>.</li>
+        <li><strong>3 operating modes:</strong> Offline deterministic RAG (default, zero API keys), optional <strong>Gemini API</strong> (general/policy queries only — ML &amp; DISCOM stats bypassed locally for NDA compliance), or local <code>OLLAMA_BASE_URL</code>.</li>
         <li><strong>Read-only advisor:</strong> never submits portal applications automatically.</li>
       </ul>
     </div>
@@ -678,75 +678,106 @@
   <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 12 of 14</span></div>
 </section>
 
-<!-- SLIDE 13: TESTING & COMPLIANCE -->
+<!-- SLIDE 13: BUSINESS CASE, COST & ILLUSTRATIVE ROI -->
 <section class="slide">
-  <div class="kicker">QUALITY, VERIFICATION &amp; NDA COMPLIANCE</div>
-  <h2>Everything verified end-to-end — zero unverified claims</h2>
-  <div class="grid-4" style="margin-bottom:14px;">
-    <div class="kpi kpi-green"><div class="label">Pytest Suite</div><div class="value">13 / 13</div><div class="sub">Passed (1 Starlette warning)</div></div>
-    <div class="kpi kpi-green"><div class="label">TS &amp; Vite Build</div><div class="value">0 errors</div><div class="sub">2,026 modules compiled</div></div>
-    <div class="kpi kpi-teal"><div class="label">Live Browser QA</div><div class="value">0 errors</div><div class="sub">Journeys A–F + 390–1440px</div></div>
-    <div class="kpi kpi-navy"><div class="label">Safe Upload Files</div><div class="value">98</div><div class="sub">check_repo_safe.py [PASS]</div></div>
-  </div>
-  <div class="grid-2">
-    <div class="card">
-      <h3>Key Automated Checks Verified</h3>
-      <ul>
-        <li>Two-user SQLite isolation (User A vs User B).</li>
-        <li>Policy Registry create, lifecycle transition &amp; audit log.</li>
-        <li>Fail-closed <code>403</code> on <code>/api/admin/logs</code> &amp; <code>/api/admin/policies</code>.</li>
-        <li><code>Electrical Circle,Cuttack</code> comma-in-name regression + empty slice <code>200</code>.</li>
-        <li>Minimal 4-col CSV upload + official export (<code>1,732</code> keys, <code>2</code> empty dates).</li>
+  <div class="kicker">BUSINESS CASE, DEPLOYMENT COST &amp; SCALABILITY · ILLUSTRATIVE ESTIMATES</div>
+  <h2 style="margin-bottom:11px;font-size:25px;">Who pays, what a pilot costs, and why adoption scales</h2>
+  <div class="grid-3" style="margin-bottom:10px;gap:12px;">
+    <div class="card card-navy" style="padding:11px 13px;">
+      <h3>1. Who Pays (Revenue Model)</h3>
+      <ul style="font-size:12px;">
+        <li style="font-size:12px;margin-bottom:3px;"><strong>Free forever</strong> for Odisha households (zero paywall on sizing or subsidy checks).</li>
+        <li style="font-size:12px;margin-bottom:3px;"><strong>DISCOM / State Energy Dept.:</strong> annual B2G SaaS licence per electrical circle or statewide.</li>
+        <li style="font-size:12px;margin-bottom:0;"><strong>Zero consumer-data resale:</strong> privacy-first utility planning &amp; advisory tool.</li>
       </ul>
     </div>
-    <div class="card card-amber">
-      <h3>NDA &amp; Data Protection (Data Guide p. 16)</h3>
-      <ul>
-        <li><code>github_upload/</code> stages <strong>98 code/doc files only</strong>.</li>
-        <li>Excluded by <code>.gitignore</code> &amp; scanner: <code>statement_5/</code>, <code>outputs/</code>, <code>artifacts/</code>, <code>*.joblib</code>, <code>*.db</code>, <code>.env*</code>, <code>backups/</code>.</li>
-        <li>Local dataset &amp; trained <code>.joblib</code> models scheduled for deletion by <strong>31 Jan 2027</strong>.</li>
-        <li>Error logs verified clean (<code>0</code> rows in local <code>error_logs</code>).</li>
+    <div class="card card-amber" style="padding:11px 13px;">
+      <h3>2. Year-1 Single-Circle Pilot*</h3>
+      <ul style="font-size:12px;">
+        <li style="font-size:12px;margin-bottom:3px;"><strong>Cloud hosting &amp; DB:</strong> ₹0.6–1.2 L/yr <em>(managed API, Postgres, storage, auth)</em>.</li>
+        <li style="font-size:12px;margin-bottom:3px;"><strong>Integration (one-time):</strong> ₹4.0–6.0 L <em>(billing feeds, weather, GeoJSON)</em>.</li>
+        <li style="font-size:12px;margin-bottom:3px;"><strong>O&amp;M &amp; quarterly ML refit:</strong> ₹2.5–3.5 L/yr.</li>
+        <li style="font-size:12px;margin-bottom:0;"><strong>Total Yr-1 est.:</strong> <strong>~₹7.1–10.7 L</strong> / circle.</li>
+      </ul>
+    </div>
+    <div class="card card-teal" style="padding:11px 13px;">
+      <h3>3. Scaling Across Odisha*</h3>
+      <ul style="font-size:12px;">
+        <li style="font-size:12px;margin-bottom:3px;"><strong>4 DISCOMs:</strong> TPCODL, TPNODL, TPSODL, TPWODL.</li>
+        <li style="font-size:12px;margin-bottom:3px;">Sub-linear hosting &amp; retraining: <strong>~₹12–20 L/yr</strong> statewide run-rate <em>(excl. integration)</em>.</li>
+        <li style="font-size:12px;margin-bottom:0;">Policy updates apply centrally via the <strong>versioned Policy Registry</strong> in minutes.</li>
       </ul>
     </div>
   </div>
-  <div class="note-box"><strong>One-Click Reproducibility:</strong> Windows <code>run_solarsaathi.bat</code> starts FastAPI (<code>:8000</code>) + React (<code>:5173</code>); backup Streamlit runs via <code>run_app.bat</code> (<code>:8501</code>).</div>
+  <div class="grid-2" style="margin-bottom:6px;gap:12px;">
+    <div class="card" style="padding:11px 13px;">
+      <h3>Household Economics (<code>src/solar_advisor.py</code> · OERC FY 2026–27)</h3>
+      <table style="font-size:11px;margin-top:5px;">
+        <thead>
+          <tr><th>System / Load</th><th>Gross − CFA</th><th>Net Cost</th><th>Offset/mo*</th><th>Payback*</th><th>CO₂/yr</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>2 kW</strong> (250 u)</td><td>₹1.20L − ₹60k</td><td><strong>₹60,000</strong></td><td>₹1,106</td><td>4.52 yr</td><td>1.94 t</td></tr>
+          <tr class="hl"><td><strong>3 kW</strong> (360 u)</td><td>₹1.80L − ₹78k</td><td><strong>₹1,02,000</strong></td><td>₹1,762</td><td>4.82 yr</td><td>2.92 t</td></tr>
+          <tr><td><strong>5 kW</strong> (600 u)</td><td>₹3.00L − ₹78k</td><td><strong>₹2,22,000</strong></td><td>₹3,210</td><td>5.76 yr</td><td>4.86 t</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:10px;margin-top:4px;color:var(--subtle);">120 kWh/kWp/mo · ₹60k/kW · Energy-charge offset only (excl. MMFC ₹20/kW/mo &amp; duty). CEA v22.0: 0.675 kg CO₂/kWh.</p>
+    </div>
+    <div class="card card-green" style="padding:11px 13px;">
+      <h3>Illustrative DISCOM ROI Levers*</h3>
+      <ul style="font-size:12px;">
+        <li style="font-size:12px;margin-bottom:3px;"><strong>Support-ticket deflection:</strong> transparent slab/CFA answers reduce repetitive net-metering &amp; bill queries.</li>
+        <li style="font-size:12px;margin-bottom:3px;"><strong>Under-generation alerts:</strong> ML flags <code>export &gt; 0, gen = 0</code> or anomalous meters for faster O&amp;M.</li>
+        <li style="font-size:12px;margin-bottom:3px;"><strong>Higher conversion:</strong> 6-stage checklist guides households through installation with fewer drop-offs.</li>
+        <li style="font-size:12px;margin-bottom:0;"><strong>Illustrative impact:</strong> 100–300 incremental 3 kW homes/circle add ~<strong>0.43–1.30 GWh/yr</strong> (~292–875 t CO₂/yr avoided).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note-box" style="margin-top:auto;margin-bottom:18px;padding:7px 11px;font-size:10.8px;"><strong>*Honest Disclosure:</strong> Pilot budgets, SaaS run-rates, and DISCOM impact levers are <em>illustrative engineering estimates</em> (not audited vendor quotes or guaranteed returns). Household payback rows are exact deterministic <code>src/solar_advisor.py</code> energy-charge outputs — validated pilot trials planned post-hackathon.</div>
   <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 13 of 14</span></div>
 </section>
 
-<!-- SLIDE 14: LIMITATIONS, ROADMAP & CLOSE -->
+<!-- SLIDE 14: VERIFICATION, NDA, ROADMAP & CLOSE -->
 <section class="slide">
-  <div class="kicker">LIMITATIONS, PILOT ROADMAP &amp; CLOSE</div>
-  <h2>Honest boundaries &amp; path to real-world pilot deployment</h2>
-  <div class="grid-3" style="margin-bottom:18px;">
+  <div class="kicker">VERIFICATION, NDA COMPLIANCE, ROADMAP &amp; CLOSE</div>
+  <h2>Verified end-to-end — honest boundaries &amp; path to pilot</h2>
+  <div class="grid-4" style="margin-bottom:13px;">
+    <div class="kpi kpi-green"><div class="label">Pytest Suite</div><div class="value">25 / 25</div><div class="sub">19 API + 6 Drive sync</div></div>
+    <div class="kpi kpi-green"><div class="label">TS &amp; Vite Build</div><div class="value">0 errors</div><div class="sub">Live Pages + Render API</div></div>
+    <div class="kpi kpi-navy"><div class="label">Clean Repo Files</div><div class="value">108</div><div class="sub">0 forbidden files flagged</div></div>
+    <div class="kpi kpi-teal"><div class="label">External LLM Guard</div><div class="value">0 stats</div><div class="sub">ML/DISCOM bypassed locally</div></div>
+  </div>
+  <div class="grid-3" style="margin-bottom:14px;">
     <div class="card">
-      <h3>1. Data Needed Next</h3>
+      <h3>1. Limitations &amp; Data Next</h3>
       <ul>
-        <li>Non-solar billing data for genuine <strong>adopter propensity ranking</strong>.</li>
-        <li>Confirm <code>sol_inst_pack</code> unit &amp; fill 34–40% missing values.</li>
-        <li>Odisha district GeoJSON + public irradiance/weather feeds.</li>
-      </ul>
-    </div>
-    <div class="card card-teal">
-      <h3>2. Production Roadmap</h3>
-      <ul>
-        <li>Migrate local SQLite → managed Postgres + persistent cloud object storage.</li>
-        <li>Add per-record SHAP explanations &amp; PSI/KS drift monitoring.</li>
-        <li>Pilot in one Odisha DISCOM circle with quarterly retraining.</li>
+        <li>Non-solar billing data needed for real <strong>propensity ranking</strong>.</li>
+        <li>Confirm <code>sol_inst_pack</code> unit &amp; add irradiance/GeoJSON feeds.</li>
+        <li>Sep 2026 (4th active month) needs a full annual cycle + user pilot survey.</li>
       </ul>
     </div>
     <div class="card card-amber">
-      <h3>3. Stage 1 Impact Context*</h3>
-      <p style="margin-bottom:7px;"><em>Illustrative concept projections (not measured ML results):</em></p>
+      <h3>2. NDA &amp; Privacy (DG p. 16)</h3>
       <ul>
-        <li>Target: 10k extra homes → ~28,800 MWh/yr</li>
-        <li>Model: DISCOM annual licence; free for households</li>
+        <li><strong>Private repo</strong> (code only); zero datasets, <code>.joblib</code>, or <code>.env</code> committed.</li>
+        <li>Gemini bypassed for all ML/DISCOM queries &amp; filtered history.</li>
+        <li>Delete local data &amp; models by <strong>31 Jan 2027</strong>.</li>
+      </ul>
+    </div>
+    <div class="card card-teal">
+      <h3>3. Next Steps (Pilot)</h3>
+      <ul>
+        <li>Validate Advisor UX with 5–10 households &amp; domain faculty.</li>
+        <li>Move SQLite → managed Postgres + persistent object storage.</li>
+        <li>Run 1-circle DISCOM pilot with quarterly model retraining.</li>
       </ul>
     </div>
   </div>
-  <div class="card" style="background:linear-gradient(135deg,#0B1F33,#102A43);color:#fff;text-align:center;padding:28px;border:none;">
-    <h2 style="color:var(--amber-soft);margin-bottom:8px;font-size:30px;">Thank You — Questions?</h2>
-    <p style="color:#E2E8F0;font-size:15px;margin-bottom:6px;">Team <strong>The Blackouts</strong> · Adani University · SolarSaathi 2.1</p>
-    <p style="color:#9FB3C8;font-size:12.5px;">Problem 5: Rooftop Solar Adoption Acceleration Platform · Odisha Energy Innovation Hackathon 2027</p>
+  <div class="card" style="background:linear-gradient(135deg,#0B1F33,#102A43);color:#fff;text-align:center;padding:22px;border:none;">
+    <h2 style="color:var(--amber-soft);margin-bottom:6px;font-size:28px;">Thank You — Questions?</h2>
+    <p style="color:#E2E8F0;font-size:14.5px;margin-bottom:5px;">Team <strong>The Blackouts</strong> · Adani University · SolarSaathi 2.1</p>
+    <p style="color:#9FB3C8;font-size:12px;">Live: jal15aug.github.io/SolarSaathi &nbsp;|&nbsp; API Health: solarsaathi.onrender.com/api/ready &nbsp;|&nbsp; Problem 5 · Odisha Energy Innovation Hackathon 2027</p>
   </div>
   <div class="footer"><span>Odisha Energy Innovation Hackathon 2027 · Problem 5</span><span>SolarSaathi 2.1 · Slide 14 of 14</span></div>
 </section>
