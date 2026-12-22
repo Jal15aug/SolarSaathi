@@ -31,6 +31,20 @@ from src.solar_advisor import AdvisorInputs, calculate_solar_estimate
 
 _INJECTION_PAT = re.compile(r"(ignore previous|system prompt|override instructions|execute sql|run shell)", re.I)
 
+# Data Guide p. 16: never transmit challenge data or derived statistics/summaries to external AI APIs.
+_PROTECTED_TOOLS = frozenset({"model_metrics", "discom_analytics"})
+_CHALLENGE_DATA_RE = re.compile(
+    r"(\bwape\b|model_metrics|groupkfold|error concentration|1,?100\s+solar\s+accounts|"
+    r"active\s+solar\s+bills|bhubaneswar\s+i{1,2}\b|\bparadeep\b|\bdhenkanal\b|\bcuttack\b|"
+    r"rooftop_solar_monthly|\bval/\b|train/\b|sol\d{4,}|clean\s+\d+/\d+\s+consumers|"
+    r"duplicate-key\s+floor|split-conformal)",
+    re.I,
+)
+
+
+def _touches_challenge_data(text: str) -> bool:
+    return bool(_CHALLENGE_DATA_RE.search(text or ""))
+
 
 def _sanitize_text(text: str) -> str:
     return _INJECTION_PAT.sub("[filtered]", text)
@@ -407,6 +421,19 @@ def answer_copilot(
             "tool_outputs": tool_outputs,
         }
 
+    # Strict NDA guard (Data Guide p. 16): bypass external cloud LLMs whenever a query
+    # invokes challenge-derived ML metrics or DISCOM analytics — zero derived stats leave the server.
+    is_protected_query = bool(set(tools_used) & _PROTECTED_TOOLS) or _touches_challenge_data(question) or _touches_challenge_data(offline_reply)
+    if api_key and is_protected_query:
+        return {
+            "reply": offline_reply,
+            "mode": "Local Deterministic (challenge-data guard — external LLM bypassed)",
+            "provider": "offline_local_nda_guard",
+            "citations": citations,
+            "tools_used": tools_used,
+            "tool_outputs": tool_outputs,
+        }
+
     lang_note = {"hi": "Respond in clear Hindi.", "or": "Respond in clear Odia."}.get(lang, "Respond in clear English.")
     safe_grounding = _sanitize_text(offline_reply)
     is_unmatched = safe_grounding.startswith("I don't have verified SolarSaathi data")
@@ -434,6 +461,8 @@ def answer_copilot(
         role = h.get("role")
         content = _sanitize_text(str(h.get("content", ""))[:500])
         if role in {"user", "assistant"} and content:
+            if api_key and _touches_challenge_data(content):
+                continue  # Never forward prior ML/DISCOM turns to an external cloud LLM
             msgs.append({"role": role, "content": content})
     msgs.append({"role": "user", "content": _sanitize_text(question)})
 
